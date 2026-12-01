@@ -1,4 +1,6 @@
 const { Pool } = require('pg');
+const { types } = require('pg');
+types.setTypeParser(1082, (value) => value); // keep DATE columns as plain 'YYYY-MM-DD' text
 require('dotenv').config();
 
 const pool = new Pool({

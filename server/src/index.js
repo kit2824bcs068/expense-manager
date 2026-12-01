@@ -4,12 +4,13 @@ require('dotenv').config();
 const pool = require('./config/db');
 const authRoutes = require('./routes/auth');
 const authMiddleware = require('./middleware/auth');
-
+const expenseRoutes = require('./routes/expenses');
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use('/api/auth', authRoutes);
+app.use('/api/expenses', expenseRoutes);
 app.get('/api/me', authMiddleware, (req, res) => {
   res.json({ message: 'You are logged in', user: req.user });
 });
