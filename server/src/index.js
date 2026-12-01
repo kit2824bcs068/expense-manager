@@ -2,11 +2,18 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 const pool = require('./config/db');
+const authRoutes = require('./routes/auth');
+const authMiddleware = require('./middleware/auth');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use('/api/auth', authRoutes);
+app.get('/api/me', authMiddleware, (req, res) => {
+  res.json({ message: 'You are logged in', user: req.user });
+});
+
 
 app.get('/api/health', async (req, res) => {
   try {
