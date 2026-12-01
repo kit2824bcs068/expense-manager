@@ -51,3 +51,69 @@ router.get('/', async (req, res) => {
 });
 
 module.exports = router;
+// Edit an expense
+router.put('/:id', async (req, res) => {
+  try {
+    const { amount, description, expense_date, category_id } = req.body;
+
+    if (!amount || Number(amount) <= 0 || !expense_date) {
+      return res.status(400).json({ message: 'A positive amount and expense_date are required' });
+    }
+
+    const result = await pool.query(
+      `UPDATE expenses
+       SET amount = $1, description = $2, expense_date = $3, category_id = $4
+       WHERE id = $5 AND user_id = $6
+       RETURNING *`,
+      [amount, description || null, expense_date, category_id || null, req.params.id, req.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'Expense not found' });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Delete an expense
+router.delete('/:id', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'DELETE FROM expenses WHERE id = $1 AND user_id = $2 RETURNING id',
+      [req.params.id, req.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'Expense not found' });
+    }
+
+    res.json({ message: 'Expense deleted' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// Monthly summary: total per month (last 12 months)
+router.get('/summary', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT TO_CHAR(expense_date, 'YYYY-MM') AS month,
+              SUM(amount)::float AS total
+       FROM expenses
+       WHERE user_id = $1
+       GROUP BY month
+       ORDER BY month DESC
+       LIMIT 12`,
+      [req.user.id]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
