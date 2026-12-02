@@ -31,3 +31,15 @@ Tables: `users`, `categories`, `expenses`.
 ## Run Locally
 1. Create a PostgreSQL database named `expense_manager` and create the tables from the schema.
 2. In `server/`, create a `.env` file:
+3. PORT=5000
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_USER=postgres
+   DB_PASSWORD=your_password
+   DB_NAME=expense_manager
+   JWT_SECRET=your_secret
+3. Start the backend: `cd server && npm install && npm run dev`
+4. Start the frontend: `cd client && npm install && npm run dev`
+5. Open http://localhost:5173
+
+
